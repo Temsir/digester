@@ -1,19 +1,21 @@
-use clap::{CommandFactory, Parser, ValueEnum};
+use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use std::fmt;
 
 #[derive(Parser, Debug)]
 #[command(version, about = "A Program to calculate hash")]
 pub struct MyArgs {
     /// Choose Hash Algorithm
-    #[arg(short='a', long="algorithm", default_value_t = Algo::Sha256)]
+    #[arg(short='a', long="algorithm", default_value_t = Algo::Sha256, global = true)]
     pub algo: Algo,
 
-    /// The a file path you want to digest
-    #[arg(short = 'f', long = "file")]
-    pub file_path: Option<String>,
+    #[command(subcommand)]
+    pub command: Commands,
+}
 
-    #[arg(name = "source_text")]
-    pub text: Option<String>,
+#[derive(Subcommand, Clone, Debug)]
+pub enum Commands {
+    File { path: String },
+    Text { text: String },
 }
 
 #[derive(ValueEnum, Clone, Copy, Debug)]
@@ -25,7 +27,7 @@ pub enum Algo {
     #[value(alias = "5")]
     Sha512,
     #[value(alias = "1")]
-    Sha1
+    Sha1,
 }
 
 impl fmt::Display for Algo {
@@ -42,5 +44,3 @@ impl fmt::Display for Algo {
 pub fn print_help() {
     MyArgs::command().print_help().unwrap();
 }
-
-

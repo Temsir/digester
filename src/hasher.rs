@@ -21,10 +21,7 @@ pub fn hexify(bytes: &[u8]) -> String {
 /// 2. Try to keep reading it.
 pub fn digest_file(file_path: &str, algo: Algo) -> Result<String, Error> {
     let mut buf = vec![0u8; 16 * 1024];
-    let mut handle = match File::open(&file_path) {
-        Ok(f) => f,
-        Err(e) => return Err(e),
-    };
+    let mut handle = File::open(file_path)?;
 
     let mut hasher = match algo {
         Algo::Sha256 => Hasher::Sha256(sha2::Sha256::new()),
@@ -35,10 +32,7 @@ pub fn digest_file(file_path: &str, algo: Algo) -> Result<String, Error> {
 
     loop {
         // n: how many bytes were read
-        let n = match handle.read(&mut buf) {
-            Ok(n) => n,
-            Err(e) => return Err(e),
-        };
+        let n = handle.read(&mut buf)?;
 
         if n == 0 {
             break;

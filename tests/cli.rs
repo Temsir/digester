@@ -9,8 +9,6 @@ const SHA256_HELLO_WORLD: &str = "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380
 const SHA1_HELLO_WORLD: &str = "2aae6c35c94fcfb415dbe95f408b9ce91ee846ed";
 const SHA256_EMPTY: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
-
-
 fn run(args: &[&str]) -> Output {
     Command::new(BIN)
         .args(args)
@@ -31,48 +29,55 @@ fn stderr(out: &Output) -> String {
 
 #[test]
 fn implicit_sha256_text() {
-    let out = run(&[HELLO_WORLD]);
+    let out = run(&["text", HELLO_WORLD]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(stdout(&out), SHA256_HELLO_WORLD);
 }
 
 #[test]
-fn short_flag_md5_text() {
-    let out = run(&["-a", "md5", HELLO_WORLD]);
+fn front_short_flag_md5_text() {
+    let out = run(&["-a", "md5", "text", HELLO_WORLD]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert_eq!(stdout(&out), MD5_HELLO_WORLD);
+}
+
+#[test]
+fn rear_short_flag_md5_text() {
+    let out = run(&["text", HELLO_WORLD, "-a", "md5"]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(stdout(&out), MD5_HELLO_WORLD);
 }
 
 #[test]
 fn short_flag_sha256_text() {
-    let out = run(&["-a", "sha256", HELLO_WORLD]);
+    let out = run(&["-a", "sha256", "text", HELLO_WORLD]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(stdout(&out), SHA256_HELLO_WORLD);
 }
 
 #[test]
 fn long_flag_sha512_text() {
-    let out = run(&["--algorithm", "sha512", HELLO_WORLD]);
+    let out = run(&["--algorithm", "sha512", "text", HELLO_WORLD]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(stdout(&out), SHA512_HELLO_WORLD);
 }
 
 #[test]
 fn long_flag_sha1_text() {
-    let out = run(&["--algorithm", "sha1", HELLO_WORLD]);
+    let out = run(&["--algorithm", "sha1", "text", HELLO_WORLD]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(stdout(&out), SHA1_HELLO_WORLD);
 }
 
 #[test]
 fn short_flag_sha256_file() {
-    let out = run(&["-a", "sha256", "-f", "./assets/winrar-setup.exe"]);
+    let out = run(&["-a", "sha256", "file", "./assets/winrar-setup.exe"]);
     assert!(!stdout(&out).is_empty())
 }
 
 #[test]
 fn utf8_text() {
-    let out = run(&["-a", "sha256", "中文"]);
+    let out = run(&["-a", "sha256", "text", "中文"]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(
         stdout(&out),
@@ -82,7 +87,7 @@ fn utf8_text() {
 
 #[test]
 fn empty_string_text() {
-    let out = run(&["-a", "sha256", ""]);
+    let out = run(&["-a", "sha256", "text", ""]);
     assert!(out.status.success(), "stderr: {}", stderr(&out));
     assert_eq!(stdout(&out), SHA256_EMPTY);
 }

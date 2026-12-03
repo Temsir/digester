@@ -1,11 +1,11 @@
-## Digest a text string
+## Digest a text
 ```
-$  digest -a sha256 omg_I_will_be_digested
-ede3dbecfb7e0c29f54c03bdcd4b5c63e3b0677235dac55a130aaec475a26b49
+$  digest text "yo"
+e9058ab198f6908f702111b0c0fb5b36f99d00554521886c40e2891b349dc7a1
 ```
 
 ## Digest a file
 ```
-$  digest -a md5 -f "./winrar-x64-723sc-setup.exe"
+$  digest file "./winrar-x64-723sc-setup.exe" -a md5
 5b04ec956bcb13e5c31217210db9c862
 ```
